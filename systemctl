@@ -5,7 +5,7 @@ action=${1:-}; unit=${2:-}
 pidfile=/run/haproxy/master.pid
 case "$action" in
   reload|restart)
-    haproxy -c -f /data/haproxy.cfg
+    haproxy -c -f /etc/haproxy/haproxy.cfg
     kill -USR2 "$(<"$pidfile")"
     ;;
   is-active)

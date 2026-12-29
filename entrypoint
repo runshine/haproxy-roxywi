@@ -8,9 +8,9 @@ fi
 if [[ ! -e /data/haproxy.cfg ]]; then
   cp /bootstrap/haproxy.cfg /data/haproxy.cfg
 fi
-haproxy -c -f /data/haproxy.cfg
+haproxy -c -f /etc/haproxy/haproxy.cfg
 /usr/sbin/sshd
-haproxy -W -db -p /run/haproxy/master.pid -f /data/haproxy.cfg &
+haproxy -W -db -p /run/haproxy/master.pid -f /etc/haproxy/haproxy.cfg &
 child=$!
 trap 'kill -TERM "$child" 2>/dev/null || true; wait "$child" || true; exit 0' TERM INT
 wait "$child"
