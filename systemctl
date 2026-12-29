@@ -17,7 +17,7 @@ case "$action" in
   show)
     if [[ " $* " == *'--property=LoadState'* ]]; then echo loaded; exit 0; fi
     kill -0 "$(<"$pidfile")"
-    printf 'MainPID=%s\nActiveState=active\nSubState=running\n' "$(<"$pidfile")"
+    printf 'LoadState=loaded\nExecStart={ path=/usr/sbin/haproxy ; argv[]=/usr/sbin/haproxy -W -db -p /run/haproxy/master.pid -f /etc/haproxy/haproxy.cfg ; ignore_errors=no ; }\nEnvironment=\nEnvironmentFiles=\nWorkingDirectory=/\nMainPID=%s\nActiveState=active\nSubState=running\n' "$(<"$pidfile")"
     ;;
   *) exit 1 ;;
 esac
