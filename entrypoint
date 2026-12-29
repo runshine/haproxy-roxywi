@@ -1,6 +1,7 @@
 #!/bin/bash
 set -Eeuo pipefail
 mkdir -p /run/sshd /run/haproxy /data
+install -m 0644 /etc/roxy-authorized/authorized_keys /etc/ssh/authorized_keys
 if [[ ! -e /data/ssh_host_ed25519_key ]]; then
   ssh-keygen -q -t ed25519 -N '' -f /data/ssh_host_ed25519_key
 fi
