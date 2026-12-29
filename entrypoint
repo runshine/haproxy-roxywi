@@ -1,0 +1,16 @@
+#!/bin/bash
+set -Eeuo pipefail
+mkdir -p /run/sshd /run/haproxy /data
+if [[ ! -e /data/ssh_host_ed25519_key ]]; then
+  ssh-keygen -q -t ed25519 -N '' -f /data/ssh_host_ed25519_key
+fi
+if [[ ! -e /data/haproxy.cfg ]]; then
+  cp /bootstrap/haproxy.cfg /data/haproxy.cfg
+fi
+ln -sfn /data/haproxy.cfg /etc/haproxy/haproxy.cfg
+haproxy -c -f /data/haproxy.cfg
+/usr/sbin/sshd
+haproxy -W -db -p /run/haproxy/master.pid -f /data/haproxy.cfg &
+child=$!
+trap 'kill -TERM "$child" 2>/dev/null || true; wait "$child" || true; exit 0' TERM INT
+wait "$child"

@@ -1,0 +1,23 @@
+#!/bin/bash
+set -Eeuo pipefail
+action=${1:-}; unit=${2:-}
+[[ "$unit" == haproxy || "$unit" == haproxy.service ]] || exit 1
+pidfile=/run/haproxy/master.pid
+case "$action" in
+  reload|restart)
+    haproxy -c -f /data/haproxy.cfg
+    kill -USR2 "$(<"$pidfile")"
+    ;;
+  is-active)
+    kill -0 "$(<"$pidfile")" && echo active
+    ;;
+  status)
+    kill -0 "$(<"$pidfile")" && echo 'haproxy active (running)'
+    ;;
+  show)
+    if [[ " $* " == *'--property=LoadState'* ]]; then echo loaded; exit 0; fi
+    kill -0 "$(<"$pidfile")"
+    printf 'MainPID=%s\nActiveState=active\nSubState=running\n' "$(<"$pidfile")"
+    ;;
+  *) exit 1 ;;
+esac
